@@ -63,3 +63,16 @@ jobs:
         uses: Homebrew/actions/git-try-push@848c272c7bfe984a197bd4d16383f4c106ec61e6 # 2026.09.21.1
         with:
           branch: main
+
+      # pr-pull closes the pull request; its branch in this repository is done.
+      - name: Delete the pull request's branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          branch="$(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --json headRefName,isCrossRepository \
+            --jq 'select(.isCrossRepository | not) | .headRefName')"
+          if [[ -n "$branch" && "$branch" != main ]]
+          then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" || true
+          fi
