@@ -1,0 +1,45 @@
+# Publishes a formula bump without a manual step: when `brew test-bot` has
+# built the bottles for a `mlxtop-*` pull request from this repository, start
+# `brew pr-pull` for it. mlxtop's release workflow opens those pull requests.
+name: publish bump
+
+on:
+  workflow_run:
+    workflows: [brew test-bot]
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  pr-pull:
+    # Only this repository's own bump branches: a fork's pull request is
+    # never published without a review.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'mlxtop-')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Start brew pr-pull for the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pull_request="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$HEAD_BRANCH" --state open \
+            --json number,headRefOid --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number")"
+          if [[ -z "$pull_request" ]]
+          then
+            echo "::notice::No open pull request for $HEAD_BRANCH at $HEAD_SHA; nothing to publish."
+            exit 0
+          fi
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" \
+            -f pull_request="$pull_request" -f head_sha="$HEAD_SHA"
