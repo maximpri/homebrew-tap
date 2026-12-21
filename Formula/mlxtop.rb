@@ -1,16 +1,10 @@
 class Mlxtop < Formula
   desc "Top-style monitor for local LLM servers: memory, paging and throughput"
   homepage "https://github.com/maximpri/mlxtop"
-  url "https://github.com/maximpri/mlxtop/archive/refs/tags/v3.9.2.tar.gz"
-  sha256 "da3a42d53cfadd8850dfc17ca628c99a68b61980d1afdd2e8dbcf811319e5234"
+  url "https://github.com/maximpri/mlxtop/archive/refs/tags/v3.10.0.tar.gz"
+  sha256 "b293ed76b2015ef963bec03fe309f3960eb33567b45f2cfd8a112aee3e68ce2a"
   license "MIT"
   head "https://github.com/maximpri/mlxtop.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/maximpri/homebrew-tap/releases/download/mlxtop-3.9.2"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "92156c4f85f168ea7049d2349955c68fbc46b08648e9ee96696e6beaa1540ecf"
-    sha256 cellar: :any,                 x86_64_linux: "1516c80fe61c7f2abef1604a854e85f6907cc05ba0842b595e5e0c48f8883032"
-  end
 
   depends_on "rust" => :build
 
