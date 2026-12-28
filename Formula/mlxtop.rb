@@ -6,6 +6,12 @@ class Mlxtop < Formula
   license "MIT"
   head "https://github.com/maximpri/mlxtop.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/maximpri/homebrew-tap/releases/download/mlxtop-3.11.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "ab8d882fcdb0d0e00fd1879fda7c0b7dde45a3153a8f7e359e497c1ad7fa4008"
+    sha256 cellar: :any,                 x86_64_linux: "3ed328951f3fd8b92d67c675dae1a71dcee8f5ca9ac39060a8cb182a8b1b02f3"
+  end
+
   depends_on "rust" => :build
 
   def install
